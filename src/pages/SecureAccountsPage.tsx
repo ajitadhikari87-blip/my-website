@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   Lock, 
-  ShieldCheck, 
   Download, 
   Printer, 
   CheckSquare, 
@@ -13,11 +12,11 @@ import {
   EyeOff, 
   CreditCard, 
   ExternalLink, 
-  ArrowRight,
   Filter,
-  CheckCircle2
+  Users
 } from 'lucide-react';
 import { CHECKLIST_ITEMS } from '../data/checklistData';
+import { getPersonaById } from '../data/personas';
 import { PageId, PersonaId } from '../types';
 
 interface SecureAccountsPageProps {
@@ -25,9 +24,11 @@ interface SecureAccountsPageProps {
   selectedPersona: PersonaId;
 }
 
-export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNavigate, selectedPersona }) => {
+export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selectedPersona }) => {
   const [checkedItems, setCheckedItems] = useState<{ [id: string]: boolean }>({});
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  const activePersona = getPersonaById(selectedPersona);
 
   const toggleCheck = (id: string) => {
     setCheckedItems((prev) => ({
@@ -46,12 +47,10 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
   const completedCount = Object.values(checkedItems).filter(Boolean).length;
   const progressPercent = Math.round((completedCount / totalItems) * 100);
 
-  // Print function
   const handlePrint = () => {
     window.print();
   };
 
-  // Text download function
   const handleDownload = () => {
     let content = `CYBERSAFE COMMUNITY - FAMILY CYBER SAFETY CHECKLIST\n`;
     content += `Campaign slogan: "Know how to avoid scams; develop safe online practices."\n`;
@@ -77,28 +76,37 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
   };
 
   return (
-    <div className="space-y-16 pb-16 print-container">
+    <div className="space-y-14 pb-16 print-container">
       
-      {/* Printable Title Header (only visible on print) */}
+      {/* Printable Title Header */}
       <div className="hidden print:block text-black p-6 border-b-2 border-black space-y-2">
         <h1 className="text-2xl font-bold">Cybersafe Community — Family Cyber Safety Checklist</h1>
         <p className="text-sm">“Know how to avoid scams; develop safe online practices.”</p>
-        <p className="text-xs">Date printed: {new Date().toLocaleDateString('en-AU')} • Non-commercial educational resource</p>
+        <p className="text-xs">Date printed: {new Date().toLocaleDateString('en-AU')} • Educational resource</p>
       </div>
 
-      {/* Hero Header */}
-      <section className="no-print bg-gradient-to-b from-slate-900 to-cyan-950 text-white py-14 px-4 sm:px-6 lg:px-8">
+      {/* Light Hero Header */}
+      <section className="no-print bg-gradient-to-b from-sky-50 via-cyan-50/60 to-slate-50 border-b border-slate-200 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold uppercase tracking-wider">
-            <Lock className="w-3.5 h-3.5" />
-            <span>Digital Armor & Prevention</span>
+          <div className="inline-flex items-center gap-1.5 text-sky-800 text-xs font-bold">
+            <Lock className="w-4 h-4" />
+            <span>Account Security & Prevention</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
             How to Turn on MFA & Secure Your Accounts
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Over 95% of cyber incidents can be prevented with simple, daily habits. Here are clear, step-by-step actions designed for busy Australians.
+          <p className="text-base sm:text-lg text-slate-700 max-w-2xl mx-auto leading-relaxed">
+            Most online account takeovers can be stopped with simple daily habits. Here are plain-English steps for Australians of every age.
           </p>
+
+          {activePersona && (
+            <div className="inline-flex items-center gap-2 bg-white border border-sky-200 text-sky-900 px-4 py-2 rounded-xl text-xs font-semibold shadow-2xs">
+              <Users className="w-4 h-4 text-sky-700" />
+              <span>
+                Checklist highlighted for <strong>{activePersona.ageGroupLabel} ({activePersona.ageRange})</strong>
+              </span>
+            </div>
+          )}
         </div>
       </section>
 
@@ -106,102 +114,96 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
       <section className="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            5 Essential Security Pillars in Plain English
+            6 Essential Security Habits in Plain English
           </h2>
-          <p className="text-sm text-slate-600">
-            No jargon. Here is exactly what these security steps mean and why they protect your family.
+          <p className="text-sm sm:text-base text-slate-600">
+            No confusing jargon. Here is what each safety step does and how to set it up.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
-          {/* 1. MFA */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center">
               <Smartphone className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold text-slate-900">1. Multi-Factor Authentication (MFA)</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              <strong>What it is:</strong> A digital double lock. Even if a scammer acquires your password, they cannot log in without the one-time code or prompt on your physical phone.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong>What it is:</strong> A digital double lock. Even if a scammer steals your password, they cannot log in without the temporary code on your phone.
             </p>
-            <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1 text-slate-700">
-              <strong className="block text-slate-900">How to turn it on:</strong>
-              <p>Go to Account Settings &gt; Security &gt; Turn on 2-Step Verification on your email, myGov, and bank app.</p>
+            <div className="text-xs bg-sky-50/70 p-3 rounded-xl border border-sky-200 text-slate-700">
+              <strong className="block text-slate-900 mb-0.5">How to turn it on:</strong>
+              Go to Account Settings &gt; Security &gt; Turn on 2-Step Verification on your email, myGov, and bank app.
             </div>
           </div>
 
-          {/* 2. 4-Word Passphrases */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center">
               <KeyRound className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold text-slate-900">2. Four-Word Passphrases</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              <strong>Why it works:</strong> Short complex passwords like &quot;P@ss1&quot; take seconds to crack. A 4-word passphrase like <code className="bg-slate-100 px-1 py-0.5 rounded text-teal-800 font-mono font-bold">kangaroo-solar-teapot-ocean</code> takes centuries to brute-force and is easy to remember.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong>Why it works:</strong> Short passwords take seconds to crack. Four random words like <code className="bg-slate-100 px-1.5 py-0.5 rounded text-teal-800 font-mono font-bold">kangaroo-solar-teapot-ocean</code> are easy to remember and very strong.
             </p>
-            <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1 text-slate-700">
-              <strong className="block text-slate-900">Australian standard:</strong>
-              <p>ASD recommends at least 14 characters. Pick 4 random unrelated Australian words.</p>
+            <div className="text-xs bg-sky-50/70 p-3 rounded-xl border border-sky-200 text-slate-700">
+              <strong className="block text-slate-900 mb-0.5">Australian standard:</strong>
+              ASD recommends at least 14 characters using 4 random unrelated words.
             </div>
           </div>
 
-          {/* 3. Automatic Updates */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center">
               <RefreshCw className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold text-slate-900">3. Automatic Updates</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              <strong>Why it matters:</strong> Cybercriminals search for known flaws in phones and computers. Software updates patch these holes before criminals can exploit them.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong>Why it matters:</strong> Phone and computer updates fix security gaps before criminals can use them.
             </p>
-            <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1 text-slate-700">
-              <strong className="block text-slate-900">Quick action:</strong>
-              <p>Turn on &quot;Automatic Updates&quot; in your device settings so you never have to remember.</p>
+            <div className="text-xs bg-sky-50/70 p-3 rounded-xl border border-sky-200 text-slate-700">
+              <strong className="block text-slate-900 mb-0.5">Quick action:</strong>
+              Turn on &quot;Automatic Updates&quot; in your phone, tablet, and computer settings.
             </div>
           </div>
 
-          {/* 4. Safe Online Shopping */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
               <CreditCard className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold text-slate-900">4. Safe Online Shopping</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              <strong>Buyer protection:</strong> Always pay using PayPal or credit cards rather than direct bank deposit. Credit cards and PayPal feature fraud dispute systems.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong>Buyer protection:</strong> Pay using PayPal, Apple Pay, or credit cards rather than direct bank deposits so you have dispute protection.
             </p>
-            <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1 text-slate-700">
-              <strong className="block text-slate-900">Domain check:</strong>
-              <p>Ensure official Australian stores end in .com.au and feature a verified physical address.</p>
+            <div className="text-xs bg-sky-50/70 p-3 rounded-xl border border-sky-200 text-slate-700">
+              <strong className="block text-slate-900 mb-0.5">Website check:</strong>
+              Look for verified .com.au addresses, real contact info, and independent reviews.
             </div>
           </div>
 
-          {/* 5. 3-2-1 Backups */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
               <Database className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold text-slate-900">5. 3-2-1 Backup Strategy</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              <strong>Ransomware shield:</strong> Keep 3 copies of irreplaceable family photos and documents: 2 on different media (e.g. cloud + USB drive), and 1 offline.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong>Protect memories:</strong> Keep 3 copies of important photos and files: 2 on different media (e.g. cloud + USB drive), and 1 kept separate.
             </p>
-            <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1 text-slate-700">
-              <strong className="block text-slate-900">Peace of mind:</strong>
-              <p>If a device is lost or locked by malware, you lose nothing.</p>
+            <div className="text-xs bg-sky-50/70 p-3 rounded-xl border border-sky-200 text-slate-700">
+              <strong className="block text-slate-900 mb-0.5">Peace of mind:</strong>
+              If a device breaks or gets locked, your photos and documents remain safe.
             </div>
           </div>
 
-          {/* 6. Social Media Privacy */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center">
               <EyeOff className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold text-slate-900">6. Social Privacy Lock</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              <strong>Stop identity harvesting:</strong> Scammers scrape pet names, birthdays, and school names to reset banking security questions. Set social accounts to &quot;Friends Only&quot;.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              <strong>Stop data scraping:</strong> Scammers look at public birthdays, pet names, and schools to guess security questions. Set profiles to &quot;Friends Only&quot;.
             </p>
-            <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1 text-slate-700">
-              <strong className="block text-slate-900">Youth tip:</strong>
-              <p>Alex (15) can review Discord & Instagram audience settings with parents.</p>
+            <div className="text-xs bg-sky-50/70 p-3 rounded-xl border border-sky-200 text-slate-700">
+              <strong className="block text-slate-900 mb-0.5">Youth tip (12–17):</strong>
+              Review Discord, TikTok, and Instagram privacy settings together as a family.
             </div>
           </div>
 
@@ -210,34 +212,33 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
 
       {/* Downloadable / Printable Family Cyber Safety Checklist */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border-2 border-teal-600 p-6 sm:p-10 shadow-lg space-y-8">
+        <div className="bg-white rounded-3xl border border-teal-300 p-6 sm:p-10 shadow-sm space-y-8">
           
           {/* Header & Print controls */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-wider mb-2">
-                <CheckSquare className="w-3.5 h-3.5" />
-                <span>Printable Household Resource</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+              <p className="text-xs font-bold text-teal-700 mb-1">
+                Printable Household Resource
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
                 Family Cyber Safety Checklist
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Tick off these steps together as a household. Your progress is kept 100% private in your browser.
+              <p className="text-sm text-slate-600 mt-1">
+                Tick off these steps together. Your progress stays 100% private in your browser.
               </p>
             </div>
 
             <div className="no-print flex items-center gap-2 flex-wrap">
               <button
                 onClick={handlePrint}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm transition-colors"
               >
-                <Printer className="w-4 h-4 text-slate-600" />
+                <Printer className="w-4 h-4 text-slate-700" />
                 <span>Print Checklist</span>
               </button>
               <button
                 onClick={handleDownload}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Download (.txt)</span>
@@ -246,36 +247,36 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
           </div>
 
           {/* Progress Tracker Bar */}
-          <div className="no-print bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-slate-700">Household Security Readiness:</span>
-              <span className="text-teal-700 font-mono text-sm">{completedCount} of {totalItems} completed ({progressPercent}%)</span>
+          <div className="no-print bg-teal-50/60 p-4 rounded-2xl border border-teal-200 space-y-2">
+            <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
+              <span className="text-slate-800">Household Security Readiness:</span>
+              <span className="text-teal-800 font-mono tabular-nums">{completedCount} of {totalItems} completed ({progressPercent}%)</span>
             </div>
-            <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+            <div className="w-full bg-white border border-teal-200 rounded-full h-3 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-teal-500 to-cyan-500 h-3 rounded-full transition-all duration-300"
+                className="bg-teal-600 h-3 rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
             {completedCount === totalItems && (
-              <p className="text-xs font-bold text-emerald-700 text-center pt-1 animate-pulse">
-                Awesome effort! Your family has implemented all core Australian cyber safety standards!
+              <p className="text-xs font-bold text-emerald-800 text-center pt-1">
+                Great effort! Your household has completed all core cyber safety checks.
               </p>
             )}
           </div>
 
-          {/* Category Filter Pills (no-print) */}
+          {/* Category Filter Buttons */}
           <div className="no-print flex items-center gap-2 flex-wrap text-xs">
-            <span className="text-slate-500 font-bold flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5" /> Category:
+            <span className="text-slate-600 font-bold flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5" /> Filter by topic:
             </span>
             {(['All', 'Accounts & Passwords', 'Device & Software', 'Family & Sharing', 'Money & Shopping'] as const).map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
                   selectedCategory === cat
-                    ? 'bg-slate-900 text-white'
+                    ? 'bg-teal-700 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -284,7 +285,7 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
             ))}
           </div>
 
-          {/* Checklist Items Grid */}
+          {/* Checklist Items */}
           <div className="space-y-3">
             {filteredChecklist.map((item) => {
               const isChecked = !!checkedItems[item.id];
@@ -292,19 +293,19 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
                 <div
                   key={item.id}
                   onClick={() => toggleCheck(item.id)}
-                  className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex items-start gap-4 ${
+                  className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-4 ${
                     isChecked
-                      ? 'bg-teal-50/60 border-teal-500 shadow-sm'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
+                      ? 'bg-teal-50/70 border-teal-400'
+                      : 'bg-white border-slate-200 hover:border-teal-300'
                   }`}
                 >
                   <button
                     type="button"
-                    className="mt-0.5 text-teal-600 focus:outline-none flex-shrink-0"
+                    className="mt-0.5 text-teal-700 focus:outline-none flex-shrink-0"
                     aria-label={isChecked ? `Unmark ${item.title}` : `Mark ${item.title}`}
                   >
                     {isChecked ? (
-                      <CheckSquare className="w-6 h-6 text-teal-600" />
+                      <CheckSquare className="w-6 h-6 text-teal-700" />
                     ) : (
                       <Square className="w-6 h-6 text-slate-400" />
                     )}
@@ -317,20 +318,17 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
                       }`}>
                         {item.title}
                       </h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                          {item.timeEstimate}
-                        </span>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                          item.importance === 'Essential'
-                            ? 'bg-rose-100 text-rose-800'
-                            : 'bg-blue-100 text-blue-800'
+                      <div className="flex items-center gap-2 text-xs text-slate-600">
+                        <span className="font-medium tabular-nums">{item.timeEstimate}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className={`font-bold ${
+                          item.importance === 'Essential' ? 'text-rose-700' : 'text-sky-700'
                         }`}>
                           {item.importance}
                         </span>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -342,9 +340,9 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ onNaviga
         </div>
       </section>
 
-      {/* Official Links Footer */}
+      {/* Official Links */}
       <section className="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-        <p className="text-xs text-slate-500 font-semibold">
+        <p className="text-xs text-slate-600 font-semibold">
           Official Australian security standards and technical guides:
         </p>
         <div className="flex flex-wrap justify-center gap-4 text-xs font-bold">

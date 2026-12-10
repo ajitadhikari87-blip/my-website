@@ -19,6 +19,12 @@ export default function App() {
   const [selectedPersona, setSelectedPersona] = useState<PersonaId>('all');
   const [isAiGuideOpen, setIsAiGuideOpen] = useState<boolean>(false);
 
+  // Sync root HTML font-size so Tailwind rem typography scales cleanly for A / A+ / A++
+  useEffect(() => {
+    const rootSize = fontSize === 'large' ? '18px' : fontSize === 'xlarge' ? '20px' : '16px';
+    document.documentElement.style.fontSize = rootSize;
+  }, [fontSize]);
+
   // Synchronize SEO Title & Meta Descriptions dynamically on page navigation
   useEffect(() => {
     let title = 'How To Avoid Getting Scammed Online | Cybersafe Community';
@@ -63,20 +69,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const fontScaleClass = 
-    fontSize === 'large' 
-      ? 'font-scale-large' 
-      : fontSize === 'xlarge' 
-      ? 'font-scale-xlarge' 
-      : 'font-scale-normal';
-
   return (
-    <div className={`min-h-screen flex flex-col transition-colors ${fontScaleClass} ${highContrast ? 'high-contrast bg-slate-100 text-slate-950' : 'bg-slate-50 text-slate-800'}`}>
+    <div className={`min-h-screen flex flex-col transition-colors ${highContrast ? 'high-contrast bg-white text-slate-950' : 'bg-slate-50 text-slate-800'}`}>
       
-      {/* 1. Emergency Banner (Top Priority) */}
+      {/* 1. Light Emergency Banner */}
       <EmergencyBanner onNavigate={handleNavigate} />
 
-      {/* 2. Accessibility Controls & Persona Selector */}
+      {/* 2. Light Age-Group Selector & Readability Controls */}
       <AccessibilityBar
         fontSize={fontSize}
         setFontSize={setFontSize}
@@ -84,13 +83,15 @@ export default function App() {
         setHighContrast={setHighContrast}
         selectedPersona={selectedPersona}
         setSelectedPersona={setSelectedPersona}
+        onOpenAiGuide={() => setIsAiGuideOpen(true)}
       />
 
-      {/* 3. Sticky Responsive Header with Prominent Get Help Button */}
+      {/* 3. Sticky Responsive Header + Age-Group Recommended Tab Strip */}
       <Navbar
         currentPage={currentPage}
         onNavigate={handleNavigate}
-        onOpenAiGuide={() => setIsAiGuideOpen(true)}
+        selectedPersona={selectedPersona}
+        setSelectedPersona={setSelectedPersona}
       />
 
       {/* 4. Active Main Page Content */}
@@ -133,7 +134,7 @@ export default function App() {
         )}
       </main>
 
-      {/* 5. Accessible Footer with Hotlines & Privacy Commitment */}
+      {/* 5. Light Accessible Footer with Hotlines & Flinders University Disclaimer */}
       <Footer onNavigate={handleNavigate} />
 
       {/* 6. AI Pathway Navigator Modal */}

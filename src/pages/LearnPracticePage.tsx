@@ -1,25 +1,24 @@
 import React, { useState } from 'react';
 import { 
   GraduationCap, 
-  HelpCircle, 
   CheckCircle2, 
   XCircle, 
   RotateCcw, 
   Video, 
   MessageCircle, 
-  Users, 
   BookOpen, 
   ArrowRight, 
   Sparkles, 
   ShieldCheck, 
   Play, 
   ChevronRight,
-  Flame,
-  Award
+  Award,
+  Users
 } from 'lucide-react';
 import { QUIZ_QUESTIONS } from '../data/quizQuestions';
 import { DISCUSSION_CARDS } from '../data/discussionCards';
 import { GLOSSARY_TERMS } from '../data/glossaryData';
+import { getPersonaById } from '../data/personas';
 import { PageId, PersonaId } from '../types';
 
 interface LearnPracticePageProps {
@@ -28,17 +27,15 @@ interface LearnPracticePageProps {
 }
 
 export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate, selectedPersona }) => {
-  // Quiz state
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
   const [selectedOptionIdx, setSelectedOptionIdx] = useState<number | null>(null);
   const [answeredState, setAnsweredState] = useState<{ [qId: number]: number }>({});
   const [quizFinished, setQuizFinished] = useState(false);
 
-  // Discussion card carousel state
   const [activeCardIdx, setActiveCardIdx] = useState(0);
-
-  // Video scenario simulation modal state
   const [activeVideoModal, setActiveVideoModal] = useState<string | null>(null);
+
+  const activePersona = getPersonaById(selectedPersona);
 
   const currentQ = QUIZ_QUESTIONS[currentQuestionIdx];
   const hasAnsweredCurrent = selectedOptionIdx !== null;
@@ -68,7 +65,6 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
     setQuizFinished(false);
   };
 
-  // Score calculation
   const score = Object.entries(answeredState).reduce((acc, [qId, optIdx]) => {
     const q = QUIZ_QUESTIONS.find((item) => item.id === Number(qId));
     if (q && q.options[optIdx]?.isCorrect) {
@@ -82,67 +78,73 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
       id: 'video-toll',
       title: 'Deconstructing the Road Toll SMS',
       duration: '1:45 min',
-      audience: 'Commuters & Families',
-      summary: 'Watch how scammers spoof official sender names and generate fake urgency on your lock screen.',
+      audience: 'Adults & Commuters (18–59)',
+      summary: 'Watch how scammers spoof official sender names and create fake urgency on your lock screen.',
     },
     {
       id: 'video-gaming',
       title: 'Gaming Skin Giveaways & Hijacked Accounts',
       duration: '2:10 min',
-      audience: 'Youth (Alex, 15) & Gamers',
+      audience: 'Teens & Youth (12–17)',
       summary: 'Why free Discord or Steam skin links steal your inventory and how to recover a hacked account.',
     },
     {
       id: 'video-phone-call',
       title: 'The "Telstra/NBN Technician" Landline Scam',
       duration: '2:30 min',
-      audience: 'Older Adults (Margaret, 68)',
-      summary: 'Learn what to say and why hanging up immediately is the safest move when a caller asks for AnyDesk.',
+      audience: 'Seniors (60+)',
+      summary: 'Learn what to say and why hanging up right away is the safest move when a caller asks for AnyDesk.',
     },
   ];
 
   return (
-    <div className="space-y-16 pb-16">
+    <div className="space-y-14 pb-16">
       
-      {/* Hero Header */}
-      <section className="bg-gradient-to-b from-slate-900 to-indigo-950 text-white py-14 px-4 sm:px-6 lg:px-8">
+      {/* Light Hero Header */}
+      <section className="bg-gradient-to-b from-indigo-50/70 via-sky-50/50 to-slate-50 border-b border-slate-200 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider">
-            <GraduationCap className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 text-indigo-800 text-xs font-bold">
+            <GraduationCap className="w-4 h-4" />
             <span>Interactive Skills Training</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
             Learn & Practice: Build Your Scam Radar
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Test your knowledge with our non-stored fictional scenario quiz, start conversations with family discussion cards, and explore plain-English cyber definitions.
+          <p className="text-base sm:text-lg text-slate-700 max-w-2xl mx-auto leading-relaxed">
+            Test your skills with our private 5-question quiz, explore family conversation cards, and read plain-English cyber safety definitions.
           </p>
+
+          {activePersona && (
+            <div className="inline-flex items-center gap-2 bg-white border border-sky-200 text-sky-900 px-4 py-2 rounded-xl text-xs font-semibold shadow-2xs">
+              <Users className="w-4 h-4 text-sky-700" />
+              <span>
+                Tailored learning view for <strong>{activePersona.ageGroupLabel} ({activePersona.ageRange})</strong>
+              </span>
+            </div>
+          )}
         </div>
       </section>
 
       {/* 5-Question Interactive Fictional-Scenario Quiz */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border-2 border-slate-200 shadow-xl overflow-hidden">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
           
-          {/* Quiz Header Bar */}
-          <div className="bg-slate-900 text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          {/* Light Quiz Header Bar */}
+          <div className="bg-sky-50/90 border-b border-sky-200 text-slate-900 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30">
-                  Scenario Quiz
-                </span>
-                <span className="text-xs text-slate-400">
-                  Question {currentQuestionIdx + 1} of {QUIZ_QUESTIONS.length}
-                </span>
+              <div className="flex items-center gap-2 text-xs text-teal-800 font-bold">
+                <span>Scenario Quiz</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">Question {currentQuestionIdx + 1} of {QUIZ_QUESTIONS.length}</span>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold mt-1">
+              <h2 className="text-lg sm:text-xl font-extrabold mt-1 text-slate-900">
                 Fictional Scam Detection Challenge
               </h2>
             </div>
             
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>100% Local • Zero Data Stored</span>
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-900 bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
+              <ShieldCheck className="w-4 h-4 text-emerald-700" />
+              <span>100% Local · Zero Data Stored</span>
             </div>
           </div>
 
@@ -159,7 +161,7 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
             {!quizFinished ? (
               <>
                 <div className="space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                  <div className="text-xs font-bold text-teal-700">
                     Scenario: {currentQ.scenario}
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
@@ -173,14 +175,14 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
                     const isSelected = selectedOptionIdx === idx;
                     const showFeedback = hasAnsweredCurrent;
                     
-                    let cardStyle = 'border-slate-200 hover:border-slate-300 bg-white';
+                    let cardStyle = 'border-slate-200 hover:border-teal-400 bg-white';
                     if (showFeedback) {
                       if (option.isCorrect) {
-                        cardStyle = 'border-emerald-500 bg-emerald-50/80 ring-2 ring-emerald-400/20';
+                        cardStyle = 'border-emerald-500 bg-emerald-50/70';
                       } else if (isSelected) {
-                        cardStyle = 'border-rose-500 bg-rose-50/80 ring-2 ring-rose-400/20';
+                        cardStyle = 'border-rose-400 bg-rose-50/70';
                       } else {
-                        cardStyle = 'border-slate-200 opacity-60 bg-slate-50';
+                        cardStyle = 'border-slate-200 opacity-65 bg-slate-50';
                       }
                     }
 
@@ -190,18 +192,18 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
                           type="button"
                           onClick={() => handleSelectOption(idx)}
                           disabled={hasAnsweredCurrent}
-                          className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${cardStyle}`}
+                          className={`w-full text-left p-4 rounded-xl border-2 transition-colors flex items-start gap-3 ${cardStyle}`}
                         >
                           <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5 ${
                             showFeedback && option.isCorrect
                               ? 'bg-emerald-600 text-white'
                               : showFeedback && isSelected
                               ? 'bg-rose-600 text-white'
-                              : 'bg-slate-100 text-slate-700'
+                              : 'bg-sky-100 text-sky-900'
                           }`}>
                             {String.fromCharCode(65 + idx)}
                           </span>
-                          <span className="text-xs sm:text-sm font-semibold text-slate-800 leading-normal flex-1">
+                          <span className="text-sm font-semibold text-slate-800 leading-normal flex-1">
                             {option.text}
                           </span>
                           {showFeedback && option.isCorrect && (
@@ -212,12 +214,11 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
                           )}
                         </button>
 
-                        {/* Immediate Explanatory Feedback */}
                         {showFeedback && (isSelected || option.isCorrect) && (
-                          <div className={`p-3 rounded-lg text-xs leading-relaxed ${
+                          <div className={`p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
                             option.isCorrect
-                              ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
-                              : 'bg-rose-100 text-rose-950 border border-rose-300'
+                              ? 'bg-emerald-50 text-emerald-950 border border-emerald-200'
+                              : 'bg-rose-50 text-rose-950 border border-rose-200'
                           }`}>
                             <strong>{option.isCorrect ? 'Why this is safe: ' : 'Why this is risky: '}</strong>
                             {option.explanation}
@@ -228,15 +229,14 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
                   })}
                 </div>
 
-                {/* Question Footer / Next Step */}
                 {hasAnsweredCurrent && (
                   <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-xs text-slate-600 font-medium">
-                      💡 <strong>Takeaway:</strong> {currentQ.educationalTakeaway}
+                    <div className="text-xs sm:text-sm text-slate-700 font-medium">
+                      <strong>Key Takeaway:</strong> {currentQ.educationalTakeaway}
                     </div>
                     <button
                       onClick={handleNextQuestion}
-                      className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
+                      className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                     >
                       <span>{currentQuestionIdx === QUIZ_QUESTIONS.length - 1 ? 'See Results' : 'Next Question'}</span>
                       <ChevronRight className="w-4 h-4" />
@@ -245,42 +245,41 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
                 )}
               </>
             ) : (
-              /* Quiz Finished View */
-              <div className="text-center py-6 space-y-6 animate-in zoom-in-95">
-                <div className="w-16 h-16 rounded-full bg-teal-100 text-teal-700 mx-auto flex items-center justify-center">
+              <div className="text-center py-6 space-y-6">
+                <div className="w-16 h-16 rounded-full bg-teal-100 text-teal-800 mx-auto flex items-center justify-center">
                   <Award className="w-8 h-8" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-2xl font-black text-slate-900">Quiz Completed!</h3>
-                  <p className="text-sm text-slate-600">
-                    You scored <strong className="text-teal-700 text-lg">{score} out of 5</strong> on real-world Australian scam scenarios.
+                  <h3 className="text-2xl font-extrabold text-slate-900">Quiz Completed!</h3>
+                  <p className="text-sm sm:text-base text-slate-700">
+                    You scored <strong className="text-teal-700 text-lg tabular-nums">{score} out of 5</strong> on Australian scam scenarios.
                   </p>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 max-w-lg mx-auto text-xs text-slate-700 space-y-2">
+                <div className="p-4 bg-sky-50/70 rounded-2xl border border-sky-200 max-w-lg mx-auto text-xs sm:text-sm text-slate-700 space-y-1.5">
                   <p className="font-bold text-slate-900">
                     {score >= 4
-                      ? 'Outstanding! You have a sharp eye for modern Australian phishing and social engineering.'
-                      : 'Good effort! Scammers use subtle psychological pressure. Review the Spot a Scam guide to build your reflex.'}
+                      ? 'Great job! You have a sharp eye for common phishing and impersonation tricks.'
+                      : 'Nice try! Scammers rely on urgency. Review the Spot a Scam page to sharpen your skills.'}
                   </p>
-                  <p className="text-slate-500 text-[11px]">
-                    No responses or personal data are ever saved or stored on our servers.
+                  <p className="text-slate-600 text-xs">
+                    No answers or personal details are ever stored.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap justify-center gap-3">
                   <button
                     onClick={handleResetQuiz}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-100 transition-colors"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>Try Quiz Again</span>
                   </button>
                   <button
                     onClick={() => onNavigate('secure-accounts')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition-colors"
                   >
-                    <span>Secure Your Accounts Checklist</span>
+                    <span>Go to Security Checklist</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -292,33 +291,32 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
 
       {/* Interactive Family Discussion Cards */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-tr from-amber-50 to-orange-50 border-2 border-amber-200 rounded-3xl p-6 sm:p-10 space-y-6">
+        <div className="bg-amber-50/70 border border-amber-200 rounded-3xl p-6 sm:p-10 space-y-6">
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200 text-amber-900 text-xs font-bold uppercase tracking-wider mb-2">
-                <MessageCircle className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-1.5 text-amber-900 text-xs font-bold mb-1">
+                <MessageCircle className="w-4 h-4" />
                 <span>Conversation Starters</span>
               </div>
-              <h2 className="text-2xl font-black text-slate-900">
+              <h2 className="text-2xl font-extrabold text-slate-900">
                 Family Cyber Discussion Cards
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Bring these questions to the dinner table to help kids, parents, and grandparents build shared digital safety agreements.
+              <p className="text-sm text-slate-700 mt-1">
+                Use these questions at home to build open, supportive family safety habits.
               </p>
             </div>
-            <div className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-lg self-start sm:self-auto">
+            <div className="text-xs font-bold text-amber-900 bg-white border border-amber-200 px-3 py-1.5 rounded-lg self-start sm:self-auto tabular-nums">
               Card {activeCardIdx + 1} of {DISCUSSION_CARDS.length}
             </div>
           </div>
 
-          {/* Active Card */}
-          <div className="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+          <div className="bg-white rounded-2xl p-6 border border-amber-200 shadow-2xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span className="font-bold text-amber-900">
                 Topic: {DISCUSSION_CARDS[activeCardIdx].topic}
               </span>
-              <span className="text-slate-500 font-medium">
+              <span className="font-medium">
                 Best for: {DISCUSSION_CARDS[activeCardIdx].targetAudience}
               </span>
             </div>
@@ -327,19 +325,19 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
               &quot;{DISCUSSION_CARDS[activeCardIdx].question}&quot;
             </h3>
 
-            <div className="p-3 bg-slate-50 rounded-xl text-xs text-slate-600 space-y-1 border border-slate-100">
-              <strong className="text-slate-900 block">Why this matters to talk about:</strong>
+            <div className="p-3.5 bg-slate-50 rounded-xl text-xs sm:text-sm text-slate-700 space-y-1 border border-slate-200">
+              <strong className="text-slate-900 block">Why this matters:</strong>
               <p>{DISCUSSION_CARDS[activeCardIdx].whyItMatters}</p>
             </div>
 
             <div>
-              <strong className="text-xs uppercase tracking-wider text-slate-700 block mb-2">
-                Suggested Family Agreement Answers:
+              <strong className="text-xs text-slate-700 block mb-2">
+                Helpful Family Agreements:
               </strong>
-              <ul className="space-y-1.5 text-xs text-slate-700">
+              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
                 {DISCUSSION_CARDS[activeCardIdx].suggestedAnswers.map((ans, idx) => (
-                  <li key={idx} className="flex items-start gap-2 bg-amber-50/50 p-2 rounded-lg">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <li key={idx} className="flex items-start gap-2 bg-amber-50/60 p-2.5 rounded-lg">
+                    <CheckCircle2 className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
                     <span>{ans}</span>
                   </li>
                 ))}
@@ -347,11 +345,10 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
             </div>
           </div>
 
-          {/* Carousel controls */}
           <div className="flex items-center justify-between pt-2">
             <button
               onClick={() => setActiveCardIdx((prev) => (prev > 0 ? prev - 1 : DISCUSSION_CARDS.length - 1))}
-              className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition-colors"
+              className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition-colors"
             >
               Previous Card
             </button>
@@ -361,7 +358,7 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
                   key={idx}
                   onClick={() => setActiveCardIdx(idx)}
                   className={`w-2.5 h-2.5 rounded-full transition-all ${
-                    activeCardIdx === idx ? 'bg-amber-600 w-6' : 'bg-amber-200'
+                    activeCardIdx === idx ? 'bg-amber-700 w-6' : 'bg-amber-300'
                   }`}
                   aria-label={`Jump to discussion card ${idx + 1}`}
                 />
@@ -369,7 +366,7 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
             </div>
             <button
               onClick={() => setActiveCardIdx((prev) => (prev < DISCUSSION_CARDS.length - 1 ? prev + 1 : 0))}
-              className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors"
+              className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-bold transition-colors"
             >
               Next Card
             </button>
@@ -378,18 +375,18 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
         </div>
       </section>
 
-      {/* Video & Visual Scenario Hub */}
+      {/* Light Video & Visual Scenario Hub */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-bold uppercase tracking-wider">
-            <Video className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+            <Video className="w-4 h-4" />
             <span>Educational Scenario Walkthroughs</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
             Short Visual Scenario Lessons
           </h2>
-          <p className="text-sm text-slate-600">
-            Bite-sized, animated scenario walkthroughs explaining common Australian scam tactics.
+          <p className="text-sm sm:text-base text-slate-600">
+            Quick visual guides showing how common Australian scam tactics unfold.
           </p>
         </div>
 
@@ -397,38 +394,39 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
           {videoScenarios.map((vid) => (
             <div
               key={vid.id}
-              className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+              className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between"
             >
-              {/* Fake Video Player Placeholder */}
-              <div className="relative aspect-video bg-slate-900 flex items-center justify-center group cursor-pointer"
+              {/* Soft Light Video Preview Placeholder */}
+              <div
+                className="relative aspect-video bg-gradient-to-br from-sky-100 via-teal-50 to-cyan-100 border-b border-slate-200 flex items-center justify-center group cursor-pointer"
                 onClick={() => setActiveVideoModal(vid.title)}
               >
-                <div className="w-14 h-14 rounded-full bg-teal-500/90 group-hover:bg-teal-400 group-hover:scale-110 text-slate-950 flex items-center justify-center shadow-lg transition-all">
+                <div className="w-14 h-14 rounded-full bg-teal-700 group-hover:bg-teal-800 group-hover:scale-105 text-white flex items-center justify-center shadow-md transition-all">
                   <Play className="w-6 h-6 fill-current ml-0.5" />
                 </div>
-                <span className="absolute bottom-2 right-2 text-[10px] font-mono bg-black/80 text-white px-2 py-0.5 rounded">
+                <span className="absolute bottom-2 right-2 text-[11px] font-mono tabular-nums bg-white/90 text-slate-800 border border-slate-200 px-2 py-0.5 rounded font-semibold">
                   {vid.duration}
                 </span>
-                <span className="absolute top-2 left-2 text-[10px] font-bold bg-teal-500 text-slate-950 px-2 py-0.5 rounded">
+                <span className="absolute top-2 left-2 text-[11px] font-bold bg-white/90 text-teal-900 border border-teal-200 px-2 py-0.5 rounded">
                   Interactive Explainer
                 </span>
               </div>
 
               <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-teal-700 uppercase tracking-wider block mb-1">
-                    Audience: {vid.audience}
+                  <span className="text-xs font-bold text-teal-700 block mb-1">
+                    For: {vid.audience}
                   </span>
                   <h3 className="text-base font-bold text-slate-900">{vid.title}</h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
                     {vid.summary}
                   </p>
                 </div>
                 <button
                   onClick={() => setActiveVideoModal(vid.title)}
-                  className="w-full py-2 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                  className="w-full py-2.5 px-3 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-900 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <span>Play Scenario Walkthrough</span>
+                  <span>Open Scenario Walkthrough</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -437,46 +435,45 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
         </div>
       </section>
 
-      {/* Video Simulation Modal */}
+      {/* Light Video Simulation Modal */}
       {activeVideoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
-                <Video className="w-5 h-5 text-teal-600" />
+                <Video className="w-5 h-5 text-teal-700" />
                 {activeVideoModal}
               </h3>
               <button
                 onClick={() => setActiveVideoModal(null)}
-                className="text-slate-400 hover:text-slate-700 font-bold text-xl px-2"
+                className="text-slate-500 hover:text-slate-900 font-bold text-lg px-2"
               >
                 ✕
               </button>
             </div>
             
-            {/* Simulation Canvas / Key Steps */}
-            <div className="bg-slate-950 text-slate-100 p-5 rounded-xl space-y-3 text-xs leading-relaxed font-sans">
-              <div className="flex items-center gap-2 text-teal-400 font-bold">
+            <div className="bg-sky-50 text-slate-800 p-5 rounded-xl border border-sky-200 space-y-3 text-xs sm:text-sm leading-relaxed">
+              <div className="flex items-center gap-2 text-teal-800 font-bold">
                 <Sparkles className="w-4 h-4" />
-                <span>Key Learning Takeaway Breakdown</span>
+                <span>Key Learning Breakdown</span>
               </div>
               <p>
-                1. <strong>The Hook:</strong> Scammers craft believable emotional situations (overdue toll, free tournament skin, virus alert).
+                1. <strong>The Hook:</strong> Scammers create relatable emotional situations (an overdue toll, free tournament skin, or virus warning).
               </p>
               <p>
-                2. <strong>The Trap:</strong> They send a link to a website visually identical to official portals (Steam, myGov, Linkt, CommBank).
+                2. <strong>The Trap:</strong> They send a link to a fake website that looks identical to official portals (Steam, myGov, Linkt, or your bank).
               </p>
               <p>
-                3. <strong>The Protection:</strong> Always look at the top address bar. A genuine Australian agency uses <code>.gov.au</code> or verified registered domains. When in doubt, navigate there yourself!
+                3. <strong>The Protection:</strong> Always check the web address. Genuine Australian agencies use <code className="bg-white px-1 rounded border border-sky-200 font-mono">.gov.au</code> or verified domains. When in doubt, visit the site yourself rather than clicking a link.
               </p>
             </div>
 
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setActiveVideoModal(null)}
-                className="px-5 py-2 rounded-xl bg-teal-700 text-white font-bold text-xs hover:bg-teal-800 transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-teal-700 text-white font-bold text-xs sm:text-sm hover:bg-teal-800 transition-colors"
               >
-                Close Explainer
+                Close Walkthrough
               </button>
             </div>
           </div>
@@ -486,15 +483,15 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
       {/* Cyber Terminology Plain-English Glossary */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-wide">
-            <BookOpen className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+            <BookOpen className="w-4 h-4" />
             <span>No-Jargon Dictionary</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
             Cyber Safety Terms in Plain English
           </h2>
-          <p className="text-sm text-slate-600">
-            Never feel confused by technical talk again. Here is what cybersecurity jargon actually means.
+          <p className="text-sm sm:text-base text-slate-600">
+            Clear explanations of common online safety words without confusing technical jargon.
           </p>
         </div>
 
@@ -502,22 +499,22 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
           {GLOSSARY_TERMS.map((term, idx) => (
             <div
               key={idx}
-              className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 flex flex-col justify-between"
+              className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3 flex flex-col justify-between"
             >
               <div>
                 <h3 className="text-base font-bold text-teal-900">{term.term}</h3>
-                <p className="text-xs text-slate-700 mt-1 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">
                   {term.simpleDefinition}
                 </p>
               </div>
 
               <div className="space-y-2 text-xs border-t border-slate-100 pt-3">
-                <div className="bg-slate-50 p-2 rounded-lg text-slate-600">
-                  <strong className="text-slate-800 block text-[11px]">Real life example:</strong>
+                <div className="bg-slate-50 p-2.5 rounded-xl text-slate-700 border border-slate-100">
+                  <strong className="text-slate-900 block mb-0.5">Real-life example:</strong>
                   {term.exampleInRealLife}
                 </div>
-                <div className="text-teal-800 bg-teal-50/80 p-2 rounded-lg font-medium">
-                  <strong className="block text-teal-950 text-[11px]">Safety rule:</strong>
+                <div className="text-teal-900 bg-teal-50/70 border border-teal-200 p-2.5 rounded-xl font-medium">
+                  <strong className="block text-teal-950 mb-0.5">Safety rule:</strong>
                   {term.safetyTip}
                 </div>
               </div>

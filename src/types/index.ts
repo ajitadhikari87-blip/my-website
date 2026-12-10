@@ -2,15 +2,24 @@ export type PageId = 'home' | 'spot-a-scam' | 'secure-accounts' | 'learn-practic
 
 export type PersonaId = 'all' | 'alex' | 'priya' | 'margaret';
 
+export interface RecommendedTabInfo {
+  pageId: PageId;
+  label: string;
+  reason: string;
+}
+
 export interface Persona {
   id: PersonaId;
   name: string;
   age: number | string;
+  ageGroupLabel: string;
+  ageRange: string;
   tagline: string;
   avatarIcon: string;
   description: string;
   keyNeeds: string[];
   recommendedPages: PageId[];
+  recommendedTabs: RecommendedTabInfo[];
 }
 
 export interface ScamExample {
