@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Shield, Menu, X, AlertOctagon, Compass, ArrowRight, Check } from 'lucide-react';
+import { Shield, Menu, X, AlertOctagon, Compass, ArrowRight, Check, ChevronRight } from 'lucide-react';
 import { PageId, PersonaId } from '../types';
 import { getPersonaById } from '../data/personas';
+import { PAGE_ROUTES, buildHashUrl } from '../services/analytics';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -20,6 +21,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const activePersona = getPersonaById(selectedPersona);
   const recommendedPageIds = activePersona?.recommendedPages || [];
+  const currentRoute = PAGE_ROUTES[currentPage];
 
   const navLinks: { id: PageId; label: string }[] = [
     { id: 'home', label: 'Home' },
@@ -29,10 +31,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'about-privacy', label: 'About & Privacy' },
   ];
 
-  const handleLinkClick = (page: PageId) => {
+  const handleLinkClick = (e: React.MouseEvent, page: PageId) => {
+    e.preventDefault();
     onNavigate(page);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -42,8 +44,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center justify-between h-16 sm:h-18 gap-4 lg:gap-8">
             
             {/* Zone 1: Clean Single-Line Brand Wordmark */}
-            <button
-              onClick={() => handleLinkClick('home')}
+            <a
+              href={buildHashUrl('home', selectedPersona)}
+              onClick={(e) => handleLinkClick(e, 'home')}
               className="flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg p-1 whitespace-nowrap shrink-0"
             >
               <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-2xs flex-shrink-0">
@@ -52,18 +55,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
                 Cybersafe Community
               </span>
-            </button>
+            </a>
 
-            {/* Zone 2: Clean Single-Line Navigation Tabs with Age-Group Highlighting */}
+            {/* Zone 2: Clean Single-Line Navigation Tabs with Real Hash URLs & Age-Group Highlighting */}
             <nav className="hidden lg:flex items-center gap-1.5" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const isActive = currentPage === link.id;
                 const isRecommended = recommendedPageIds.includes(link.id);
 
                 return (
-                  <button
+                  <a
                     key={link.id}
-                    onClick={() => handleLinkClick(link.id)}
+                    href={buildHashUrl(link.id, selectedPersona)}
+                    onClick={(e) => handleLinkClick(e, link.id)}
+                    aria-current={isActive ? 'page' : undefined}
                     className={`px-3 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
                       isActive
                         ? 'text-teal-800 bg-teal-50 border border-teal-200 font-bold'
@@ -83,15 +88,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                         For you
                       </span>
                     )}
-                  </button>
+                  </a>
                 );
               })}
             </nav>
 
             {/* Zone 3: Prominent Primary Action (Get Help & Report) + Mobile Toggle */}
             <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                onClick={() => handleLinkClick('get-help')}
+              <a
+                href={buildHashUrl('get-help', selectedPersona)}
+                onClick={(e) => handleLinkClick(e, 'get-help')}
+                aria-current={currentPage === 'get-help' ? 'page' : undefined}
                 className={`px-3.5 sm:px-4 py-2 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-2xs ${
                   currentPage === 'get-help'
                     ? 'bg-rose-700 text-white ring-2 ring-rose-300'
@@ -99,8 +106,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 <AlertOctagon className="w-4 h-4" />
-                <span>Get Help & Report</span>
-              </button>
+                <span>Get Help &amp; Report</span>
+              </a>
 
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -124,9 +131,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               const isRecommended = recommendedPageIds.includes(link.id);
 
               return (
-                <button
+                <a
                   key={link.id}
-                  onClick={() => handleLinkClick(link.id)}
+                  href={buildHashUrl(link.id, selectedPersona)}
+                  onClick={(e) => handleLinkClick(e, link.id)}
                   className={`w-full text-left px-4 py-3 rounded-xl text-base font-semibold flex items-center justify-between border ${
                     isActive
                       ? 'bg-teal-50 text-teal-900 border-teal-300 font-bold'
@@ -144,94 +152,127 @@ export const Navbar: React.FC<NavbarProps> = ({
                       Best for {activePersona?.ageRange}
                     </span>
                   )}
-                </button>
+                </a>
               );
             })}
 
-            <button
-              onClick={() => handleLinkClick('get-help')}
+            <a
+              href={buildHashUrl('get-help', selectedPersona)}
+              onClick={(e) => handleLinkClick(e, 'get-help')}
               className="w-full text-left px-4 py-3 rounded-xl font-bold text-base flex items-center justify-between bg-rose-600 text-white"
             >
               <span className="flex items-center gap-2">
                 <AlertOctagon className="w-5 h-5" />
-                Get Help & Report
+                Get Help &amp; Report
               </span>
               <span className="text-xs font-semibold text-rose-100">Urgent Steps</span>
-            </button>
+            </a>
           </div>
         )}
       </header>
 
-      {/* Age-Group Recommended Tab Strip (Appears cleanly below Header so users always know which tabs match their age) */}
+      {/* Age-Group Recommended Tab Strip + Clear Current Page URL Indicator */}
       <div className="age-guide-bar bg-teal-50/80 border-b border-teal-200/80 px-4 py-2.5">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-xs">
-          {activePersona ? (
-            <>
-              <div className="flex items-center gap-2 text-teal-950 font-semibold">
-                <Compass className="w-4 h-4 text-teal-700 flex-shrink-0" />
-                <span>
-                  Recommended tabs for <strong>{activePersona.ageGroupLabel} ({activePersona.ageRange})</strong>:
-                </span>
+        <div className="max-w-7xl mx-auto space-y-2">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-xs">
+            {activePersona ? (
+              <>
+                <div className="flex items-center gap-2 text-teal-950 font-semibold">
+                  <Compass className="w-4 h-4 text-teal-700 flex-shrink-0" />
+                  <span>
+                    Recommended tabs for <strong>{activePersona.ageGroupLabel} ({activePersona.ageRange})</strong>:
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {activePersona.recommendedTabs.map((tab, idx) => {
+                    const isCurrent = currentPage === tab.pageId;
+                    return (
+                      <a
+                        key={tab.pageId}
+                        href={buildHashUrl(tab.pageId, selectedPersona)}
+                        onClick={(e) => handleLinkClick(e, tab.pageId)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap ${
+                          isCurrent
+                            ? 'bg-teal-700 text-white shadow-2xs'
+                            : 'bg-white hover:bg-teal-100 text-teal-900 border border-teal-200'
+                        }`}
+                      >
+                        <span className="font-bold">{idx + 1}. {tab.label}</span>
+                        <span className={isCurrent ? 'text-teal-100' : 'text-slate-500'}>
+                          ({tab.reason})
+                        </span>
+                        <ArrowRight className="w-3 h-3" />
+                      </a>
+                    );
+                  })}
+                  <button
+                    onClick={() => setSelectedPersona('all')}
+                    className="text-slate-600 hover:text-slate-900 underline font-medium px-2 py-1"
+                  >
+                    Show all ages
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between w-full gap-2">
+                <div className="flex items-center gap-2 text-slate-700">
+                  <Compass className="w-4 h-4 text-teal-700 flex-shrink-0" />
+                  <span>
+                    <strong>Not sure which tab to visit?</strong> Select an age group to highlight the best tabs for you:
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    onClick={() => setSelectedPersona('alex')}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-teal-200 text-slate-800 font-semibold transition-colors whitespace-nowrap"
+                  >
+                    Teens (12–17)
+                  </button>
+                  <button
+                    onClick={() => setSelectedPersona('priya')}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-teal-200 text-slate-800 font-semibold transition-colors whitespace-nowrap"
+                  >
+                    Adults &amp; Parents (18–59)
+                  </button>
+                  <button
+                    onClick={() => setSelectedPersona('margaret')}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-teal-200 text-slate-800 font-semibold transition-colors whitespace-nowrap"
+                  >
+                    Seniors (60+)
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {activePersona.recommendedTabs.map((tab, idx) => {
-                  const isCurrent = currentPage === tab.pageId;
-                  return (
-                    <button
-                      key={tab.pageId}
-                      onClick={() => handleLinkClick(tab.pageId)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap ${
-                        isCurrent
-                          ? 'bg-teal-700 text-white shadow-2xs'
-                          : 'bg-white hover:bg-teal-100 text-teal-900 border border-teal-200'
-                      }`}
-                    >
-                      <span className="font-bold">{idx + 1}. {tab.label}</span>
-                      <span className={isCurrent ? 'text-teal-100' : 'text-slate-500'}>
-                        ({tab.reason})
-                      </span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  );
-                })}
-                <button
-                  onClick={() => setSelectedPersona('all')}
-                  className="text-slate-600 hover:text-slate-900 underline font-medium px-2 py-1"
-                >
-                  Show all ages
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between w-full gap-2">
-              <div className="flex items-center gap-2 text-slate-700">
-                <Compass className="w-4 h-4 text-teal-700 flex-shrink-0" />
-                <span>
-                  <strong>Not sure which tab to visit?</strong> Select an age group to highlight the best tabs for you:
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  onClick={() => setSelectedPersona('alex')}
-                  className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-teal-200 text-slate-800 font-semibold transition-colors whitespace-nowrap"
-                >
-                  Teens (12–17)
-                </button>
-                <button
-                  onClick={() => setSelectedPersona('priya')}
-                  className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-teal-200 text-slate-800 font-semibold transition-colors whitespace-nowrap"
-                >
-                  Adults & Parents (18–59)
-                </button>
-                <button
-                  onClick={() => setSelectedPersona('margaret')}
-                  className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-teal-200 text-slate-800 font-semibold transition-colors whitespace-nowrap"
-                >
-                  Seniors (60+)
-                </button>
-              </div>
+            )}
+          </div>
+
+          {/* Breadcrumb & Page URL Location Indicator */}
+          <nav
+            aria-label="Current page location"
+            className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-teal-200/70 text-[11px] text-slate-600"
+          >
+            <div className="flex items-center gap-1.5 font-medium">
+              <a
+                href={buildHashUrl('home', selectedPersona)}
+                onClick={(e) => handleLinkClick(e, 'home')}
+                className="hover:text-teal-800 hover:underline"
+              >
+                Cybersafe Community
+              </a>
+              <ChevronRight className="w-3 h-3 text-slate-400" />
+              <span className="font-bold text-teal-900">{currentRoute.label}</span>
+              {activePersona && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-sky-800 font-semibold">
+                    Age Guide: {activePersona.ageGroupLabel} ({activePersona.ageRange})
+                  </span>
+                </>
+              )}
             </div>
-          )}
+            <div className="font-mono text-slate-600">
+              Page URL: <span className="text-teal-800 font-semibold">{buildHashUrl(currentPage, selectedPersona)}</span>
+            </div>
+          </nav>
         </div>
       </div>
     </>

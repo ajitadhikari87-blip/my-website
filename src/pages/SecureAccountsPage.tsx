@@ -13,10 +13,15 @@ import {
   CreditCard, 
   ExternalLink, 
   Filter,
-  Users
+  Users,
+  BookOpen
 } from 'lucide-react';
 import { CHECKLIST_ITEMS } from '../data/checklistData';
 import { getPersonaById } from '../data/personas';
+import { EDUCATIONAL_ARTICLES } from '../data/articles';
+import { ArticleCard } from '../components/ArticleCard';
+import { ImpactSurveyWidget } from '../components/ImpactSurveyWidget';
+import { trackEvent } from '../services/analytics';
 import { PageId, PersonaId } from '../types';
 
 interface SecureAccountsPageProps {
@@ -29,12 +34,14 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   const activePersona = getPersonaById(selectedPersona);
+  const pageArticles = EDUCATIONAL_ARTICLES.filter((a) => a.pageId === 'secure-accounts');
 
-  const toggleCheck = (id: string) => {
-    setCheckedItems((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+  const toggleCheck = (id: string, title: string) => {
+    setCheckedItems((prev) => {
+      const nextVal = !prev[id];
+      trackEvent('checklist_item_toggled', { item_id: id, item_title: title, checked: nextVal });
+      return { ...prev, [id]: nextVal };
+    });
   };
 
   const filteredChecklist = CHECKLIST_ITEMS.filter((item) => {
@@ -48,10 +55,12 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
   const progressPercent = Math.round((completedCount / totalItems) * 100);
 
   const handlePrint = () => {
+    trackEvent('checklist_printed', { completed_count: completedCount });
     window.print();
   };
 
   const handleDownload = () => {
+    trackEvent('checklist_downloaded', { completed_count: completedCount });
     let content = `CYBERSAFE COMMUNITY - FAMILY CYBER SAFETY CHECKLIST\n`;
     content += `Campaign slogan: "Know how to avoid scams; develop safe online practices."\n`;
     content += `Date: ${new Date().toLocaleDateString('en-AU')}\n`;
@@ -90,13 +99,13 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-1.5 text-sky-800 text-xs font-bold">
             <Lock className="w-4 h-4" />
-            <span>Account Security & Prevention</span>
+            <span>Account Security &amp; Prevention</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
-            How to Turn on MFA & Secure Your Accounts
+            How to Turn on MFA &amp; Secure Your Accounts
           </h1>
           <p className="text-base sm:text-lg text-slate-700 max-w-2xl mx-auto leading-relaxed">
-            Most online account takeovers can be stopped with simple daily habits. Here are plain-English steps for Australians of every age.
+            Most online account takeovers can be stopped with simple daily habits. Read our plain-English explanation below, then work through the family checklist.
           </p>
 
           {activePersona && (
@@ -108,6 +117,22 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
             </div>
           )}
         </div>
+      </section>
+
+      {/* Editorial Article Balancing Tools */}
+      <section className="no-print max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+            <BookOpen className="w-4 h-4" />
+            <span>Plain-English Reading Guide</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Why Everyday Account Habits Matter
+          </h2>
+        </div>
+        {pageArticles.map((article) => (
+          <ArticleCard key={article.id} article={article} defaultExpanded={true} />
+        ))}
       </section>
 
       {/* Plain-English Action Guides */}
@@ -122,7 +147,6 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
             <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center">
               <Smartphone className="w-5 h-5" />
@@ -206,15 +230,12 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
               Review Discord, TikTok, and Instagram privacy settings together as a family.
             </div>
           </div>
-
         </div>
       </section>
 
       {/* Downloadable / Printable Family Cyber Safety Checklist */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-3xl border border-teal-300 p-6 sm:p-10 shadow-sm space-y-8">
-          
-          {/* Header & Print controls */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
             <div>
               <p className="text-xs font-bold text-teal-700 mb-1">
@@ -246,7 +267,6 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
             </div>
           </div>
 
-          {/* Progress Tracker Bar */}
           <div className="no-print bg-teal-50/60 p-4 rounded-2xl border border-teal-200 space-y-2">
             <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
               <span className="text-slate-800">Household Security Readiness:</span>
@@ -265,7 +285,6 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
             )}
           </div>
 
-          {/* Category Filter Buttons */}
           <div className="no-print flex items-center gap-2 flex-wrap text-xs">
             <span className="text-slate-600 font-bold flex items-center gap-1">
               <Filter className="w-3.5 h-3.5" /> Filter by topic:
@@ -285,14 +304,13 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
             ))}
           </div>
 
-          {/* Checklist Items */}
           <div className="space-y-3">
             {filteredChecklist.map((item) => {
               const isChecked = !!checkedItems[item.id];
               return (
                 <div
                   key={item.id}
-                  onClick={() => toggleCheck(item.id)}
+                  onClick={() => toggleCheck(item.id, item.title)}
                   className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-4 ${
                     isChecked
                       ? 'bg-teal-50/70 border-teal-400'
@@ -336,9 +354,13 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
               );
             })}
           </div>
-
         </div>
       </section>
+
+      {/* Customer Impact Check */}
+      <div className="no-print">
+        <ImpactSurveyWidget pageId="secure-accounts" pageLabel="Secure Your Accounts" />
+      </div>
 
       {/* Official Links */}
       <section className="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
@@ -360,7 +382,7 @@ export const SecureAccountsPage: React.FC<SecureAccountsPageProps> = ({ selected
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-teal-700 hover:underline"
           >
-            myGov Passkeys & Security Codes <ExternalLink className="w-3 h-3" />
+            myGov Passkeys &amp; Security Codes <ExternalLink className="w-3 h-3" />
           </a>
         </div>
       </section>

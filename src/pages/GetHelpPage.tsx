@@ -4,8 +4,13 @@ import {
   PhoneCall, 
   HeartHandshake, 
   ExternalLink, 
-  CheckCircle2
+  CheckCircle2,
+  BookOpen
 } from 'lucide-react';
+import { EDUCATIONAL_ARTICLES } from '../data/articles';
+import { ArticleCard } from '../components/ArticleCard';
+import { ImpactSurveyWidget } from '../components/ImpactSurveyWidget';
+import { trackEvent } from '../services/analytics';
 import { PageId } from '../types';
 
 interface GetHelpPageProps {
@@ -14,6 +19,7 @@ interface GetHelpPageProps {
 
 export const GetHelpPage: React.FC<GetHelpPageProps> = () => {
   const [activeStepTab, setActiveStepTab] = useState<number>(1);
+  const pageArticles = EDUCATIONAL_ARTICLES.filter((a) => a.pageId === 'get-help');
 
   const recoverySteps = [
     {
@@ -167,6 +173,7 @@ export const GetHelpPage: React.FC<GetHelpPageProps> = () => {
                   href="https://www.scamwatch.gov.au/report-a-scam"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('external_report_clicked', { portal: 'Scamwatch' })}
                   className="w-full py-2.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <span>Report Scam Details to Scamwatch</span>
@@ -197,6 +204,7 @@ export const GetHelpPage: React.FC<GetHelpPageProps> = () => {
                   href="https://www.cyber.gov.au/report"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('external_report_clicked', { portal: 'ReportCyber' })}
                   className="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <span>File Official Report at ReportCyber</span>
@@ -208,6 +216,27 @@ export const GetHelpPage: React.FC<GetHelpPageProps> = () => {
           </div>
         </div>
       </section>
+
+      {/* Calm Reporting Explainer Article */}
+      {pageArticles.length > 0 && (
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+              <BookOpen className="w-4 h-4" />
+              <span>Plain-English Reporting Guide</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Understanding How Australian Support Agencies Work Together
+            </h2>
+          </div>
+
+          <div className="space-y-6">
+            {pageArticles.map((article) => (
+              <ArticleCard key={article.id} article={article} defaultExpanded={true} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 5-Step Recovery Action Plan */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -283,6 +312,7 @@ export const GetHelpPage: React.FC<GetHelpPageProps> = () => {
                     href={current.link}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackEvent('external_report_clicked', { portal: current.title })}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition-colors"
                   >
                     <span>Visit Official Portal</span>
@@ -368,6 +398,9 @@ export const GetHelpPage: React.FC<GetHelpPageProps> = () => {
           </div>
         </div>
       </section>
+
+      {/* Post-Help Impact Feedback */}
+      <ImpactSurveyWidget pageId="get-help" pageLabel="Get Help & Report" />
 
     </div>
   );

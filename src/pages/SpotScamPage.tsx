@@ -7,10 +7,15 @@ import {
   ExternalLink, 
   ArrowRight, 
   Eye, 
-  Users
+  Users,
+  BookOpen
 } from 'lucide-react';
 import { SCAM_EXAMPLES } from '../data/scamExamples';
 import { getPersonaById } from '../data/personas';
+import { EDUCATIONAL_ARTICLES } from '../data/articles';
+import { ArticleCard } from '../components/ArticleCard';
+import { ImpactSurveyWidget } from '../components/ImpactSurveyWidget';
+import { trackEvent } from '../services/analytics';
 import { PageId, PersonaId } from '../types';
 
 interface SpotScamPageProps {
@@ -23,6 +28,7 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
   const [selectedExampleId, setSelectedExampleId] = useState<string>(SCAM_EXAMPLES[0].id);
 
   const activePersona = getPersonaById(selectedPersona);
+  const pageArticles = EDUCATIONAL_ARTICLES.filter((a) => a.pageId === 'spot-a-scam');
 
   // Filtered examples
   const filteredExamples = SCAM_EXAMPLES.filter((ex) => {
@@ -36,13 +42,25 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
     filteredExamples[0] ||
     SCAM_EXAMPLES[0];
 
+  const handleSelectExample = (id: string, title: string) => {
+    setSelectedExampleId(id);
+    trackEvent('scam_example_viewed', { example_id: id, example_title: title });
+  };
+
   // Interactive Decision Guide state
   const [decisionStep, setDecisionStep] = useState<number>(1);
   const [decisionAnswers, setDecisionAnswers] = useState<{ [step: number]: boolean }>({});
 
   const handleDecisionAnswer = (step: number, isYes: boolean) => {
     setDecisionAnswers((prev) => ({ ...prev, [step]: isYes }));
-    setDecisionStep(step + 1);
+    const next = step + 1;
+    setDecisionStep(next);
+    if (next >= 3) {
+      trackEvent('decision_guide_completed', {
+        unexpected: step === 1 ? isYes : decisionAnswers[1],
+        requests_action: step === 2 ? isYes : decisionAnswers[2],
+      });
+    }
   };
 
   const resetDecisionGuide = () => {
@@ -97,7 +115,7 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
             How to Spot a Scam in Australia
           </h1>
           <p className="text-base sm:text-lg text-slate-700 max-w-2xl mx-auto leading-relaxed">
-            Scams are designed to exploit natural human emotions like urgency, fear, or excitement. Learning the red flags makes them much easier to spot.
+            Scams are designed to exploit natural human emotions like urgency, fear, or excitement. Read our practical guides below, then inspect fictional scam examples.
           </p>
 
           {activePersona && (
@@ -108,6 +126,33 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
               </span>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Balanced Reading Guides Section */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+            <BookOpen className="w-4 h-4" />
+            <span>Plain-English Reading Guides</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            How to Recognise Scam Tricks Before Clicking
+          </h2>
+        </div>
+
+        <div className="space-y-6">
+          {pageArticles.map((article, idx) => (
+            <ArticleCard
+              key={article.id}
+              article={article}
+              defaultExpanded={
+                selectedPersona === 'alex'
+                  ? article.id === 'psychology-of-gaming-scams'
+                  : idx === 0
+              }
+            />
+          ))}
         </div>
       </section>
 
@@ -140,7 +185,7 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
               </div>
               <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs text-teal-800 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-teal-700 flex-shrink-0" />
-                <span>Pause & independent verification required</span>
+                <span>Pause &amp; independent verification required</span>
               </div>
             </div>
           ))}
@@ -165,7 +210,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
               </p>
             </div>
 
-            {/* Category Filter Buttons */}
             <div className="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-xl border border-sky-200">
               {(['All', 'SMS', 'Email', 'Gaming', 'Social', 'Shopping', 'Phone'] as const).map((cat) => (
                 <button
@@ -198,14 +242,13 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               
-              {/* Left list of examples */}
               <div className="lg:col-span-5 space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
                 {filteredExamples.map((item) => {
                   const isCurrent = activeExample.id === item.id;
                   return (
                     <button
                       key={item.id}
-                      onClick={() => setSelectedExampleId(item.id)}
+                      onClick={() => handleSelectExample(item.id, item.title)}
                       className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
                         isCurrent
                           ? 'bg-white border-teal-600 shadow-sm'
@@ -226,7 +269,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
                 })}
               </div>
 
-              {/* Right Detailed Inspector (Light High-Contrast View) */}
               <div className="lg:col-span-7 bg-white rounded-2xl border border-teal-300 p-6 shadow-sm space-y-6">
                 
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
@@ -240,7 +282,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
                   </div>
                 </div>
 
-                {/* Light Message Box Simulation */}
                 <div className="bg-slate-50 text-slate-900 p-4 sm:p-5 rounded-xl text-sm border border-slate-300 space-y-2">
                   <div className="text-slate-600 text-xs pb-2 border-b border-slate-200 flex flex-wrap justify-between gap-2">
                     <span><strong>From:</strong> {activeExample.sender}</span>
@@ -251,7 +292,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
                   </div>
                 </div>
 
-                {/* Red Flags Revealed */}
                 <div>
                   <h4 className="text-sm font-bold text-rose-800 mb-2.5 flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 text-rose-600" />
@@ -272,7 +312,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
                   </ul>
                 </div>
 
-                {/* Safe Action to Take */}
                 <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-1.5">
                   <h4 className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700" />
@@ -283,7 +322,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
                   </p>
                 </div>
 
-                {/* Official Australian Guidance */}
                 <div className="text-xs text-slate-600 pt-2 border-t border-slate-100 flex items-start gap-2">
                   <HelpCircle className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />
                   <p>
@@ -314,8 +352,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
           </div>
 
           <div className="bg-sky-50/50 border border-sky-200 rounded-2xl p-6">
-            
-            {/* Step 1 */}
             {decisionStep === 1 && (
               <div className="space-y-4">
                 <span className="text-xs font-bold text-teal-800">
@@ -344,7 +380,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
               </div>
             )}
 
-            {/* Step 2 */}
             {decisionStep === 2 && (
               <div className="space-y-4">
                 <span className="text-xs font-bold text-teal-800">
@@ -373,7 +408,6 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
               </div>
             )}
 
-            {/* Step 3: Result */}
             {decisionStep >= 3 && (
               <div className="space-y-5">
                 {decisionAnswers[1] && decisionAnswers[2] ? (
@@ -427,6 +461,9 @@ export const SpotScamPage: React.FC<SpotScamPageProps> = ({ onNavigate, selected
           </div>
         </div>
       </section>
+
+      {/* Customer Impact Check */}
+      <ImpactSurveyWidget pageId="spot-a-scam" pageLabel="Spot a Scam" />
 
       {/* Official Links */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">

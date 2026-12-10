@@ -11,12 +11,22 @@ import { SecureAccountsPage } from './pages/SecureAccountsPage';
 import { LearnPracticePage } from './pages/LearnPracticePage';
 import { GetHelpPage } from './pages/GetHelpPage';
 import { AboutPrivacyPage } from './pages/AboutPrivacyPage';
+import {
+  PAGE_ROUTES,
+  buildHashUrl,
+  getPageFromHash,
+  getPersonaFromHash,
+  recordPageView,
+  trackEvent,
+} from './services/analytics';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [currentPage, setCurrentPage] = useState<PageId>(() => getPageFromHash());
   const [fontSize, setFontSize] = useState<'normal' | 'large' | 'xlarge'>('normal');
   const [highContrast, setHighContrast] = useState<boolean>(false);
-  const [selectedPersona, setSelectedPersona] = useState<PersonaId>('all');
+  const [selectedPersona, setSelectedPersona] = useState<PersonaId>(
+    () => getPersonaFromHash() || 'all'
+  );
   const [isAiGuideOpen, setIsAiGuideOpen] = useState<boolean>(false);
 
   // Sync root HTML font-size so Tailwind rem typography scales cleanly for A / A+ / A++
@@ -25,48 +35,51 @@ export default function App() {
     document.documentElement.style.fontSize = rootSize;
   }, [fontSize]);
 
-  // Synchronize SEO Title & Meta Descriptions dynamically on page navigation
+  // Listen for browser Back/Forward navigation on URL hash
   useEffect(() => {
-    let title = 'How To Avoid Getting Scammed Online | Cybersafe Community';
-    let description = 'Know how to avoid scams; develop safe online practices. An Australian community awareness initiative helping youth, parents, and seniors spot scams, secure accounts, and report cyber threats.';
+    const handleHashChange = () => {
+      const nextPage = getPageFromHash();
+      const nextPersona = getPersonaFromHash();
+      setCurrentPage(nextPage);
+      if (nextPersona) {
+        setSelectedPersona(nextPersona);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-    switch (currentPage) {
-      case 'home':
-        title = 'How To Avoid Getting Scammed Online | Cybersafe Community';
-        description = 'Campaign slogan: Know how to avoid scams; develop safe online practices. Australian community awareness for youth, families, and seniors.';
-        break;
-      case 'spot-a-scam':
-        title = 'How To Spot a Scam in Australia | Cybersafe Community';
-        description = 'Learn to recognise scam warning signs, inspect fictional email/SMS/gaming scam examples, and use the Pause. Check. Protect. decision guide.';
-        break;
-      case 'secure-accounts':
-        title = 'How To Turn On MFA & Secure Accounts | Cybersafe Community';
-        description = 'Step-by-step plain English guides to Multi-Factor Authentication, 4-word passphrases, and a downloadable Family Cyber Safety Checklist.';
-        break;
-      case 'learn-practice':
-        title = 'Practice Scam Radar & 5-Question Quiz | Cybersafe Community';
-        description = 'Test your skills with our non-stored fictional scenario quiz, dinner conversation cards, and plain-English glossary of cybersecurity terms.';
-        break;
-      case 'get-help':
-        title = 'What To Do If You Have Been Scammed in Australia | Cybersafe Community';
-        description = 'Urgent bank advice, Scamwatch vs ReportCyber differences, and official Australian hotline directory (IDCARE, ReportCyber, Lifeline).';
-        break;
-      case 'about-privacy':
-        title = 'About & Privacy Commitment | Cybersafe Community';
-        description = 'Learn about our community awareness purpose, audience personas (Alex, Priya, Margaret), and strict zero-data collection guarantee.';
-        break;
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Ensure URL hash reflects current page and age group, update SEO meta tags, and record page view
+  useEffect(() => {
+    const targetHash = buildHashUrl(currentPage, selectedPersona);
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, '', targetHash);
     }
 
-    document.title = title;
+    const route = PAGE_ROUTES[currentPage];
+    document.title = route.title;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
-      metaDesc.setAttribute('content', description);
+      metaDesc.setAttribute('content', route.description);
     }
-  }, [currentPage]);
+
+    recordPageView(currentPage, selectedPersona);
+  }, [currentPage, selectedPersona]);
 
   const handleNavigate = (page: PageId) => {
+    const targetHash = buildHashUrl(page, selectedPersona);
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectPersona = (persona: PersonaId) => {
+    setSelectedPersona(persona);
+    trackEvent('age_group_selected', { age_group: persona, current_page: currentPage });
   };
 
   return (
@@ -82,16 +95,16 @@ export default function App() {
         highContrast={highContrast}
         setHighContrast={setHighContrast}
         selectedPersona={selectedPersona}
-        setSelectedPersona={setSelectedPersona}
+        setSelectedPersona={handleSelectPersona}
         onOpenAiGuide={() => setIsAiGuideOpen(true)}
       />
 
-      {/* 3. Sticky Responsive Header + Age-Group Recommended Tab Strip */}
+      {/* 3. Sticky Responsive Header + Age-Group Recommended Tab Strip & Page URL Breadcrumb */}
       <Navbar
         currentPage={currentPage}
         onNavigate={handleNavigate}
         selectedPersona={selectedPersona}
-        setSelectedPersona={setSelectedPersona}
+        setSelectedPersona={handleSelectPersona}
       />
 
       {/* 4. Active Main Page Content */}
@@ -101,7 +114,7 @@ export default function App() {
             onNavigate={handleNavigate}
             onOpenAiGuide={() => setIsAiGuideOpen(true)}
             selectedPersona={selectedPersona}
-            setSelectedPersona={setSelectedPersona}
+            setSelectedPersona={handleSelectPersona}
           />
         )}
         {currentPage === 'spot-a-scam' && (

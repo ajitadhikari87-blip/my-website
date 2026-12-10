@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   ShieldCheck, 
   Lock, 
@@ -6,24 +6,123 @@ import {
   Calendar, 
   Send, 
   CheckCircle2, 
-  AlertTriangle
+  AlertTriangle,
+  BarChart3,
+  Download
 } from 'lucide-react';
+import { LeadCaptureSection } from '../components/LeadCaptureSection';
+import {
+  getLeads,
+  getImpactResponses,
+  getPageViewCounts,
+  PAGE_ROUTES,
+  trackEvent,
+} from '../services/analytics';
 import { PageId } from '../types';
 
 interface AboutPrivacyPageProps {
   onNavigate: (page: PageId) => void;
 }
 
+function escapeCsvField(value: string | number): string {
+  const raw = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export const AboutPrivacyPage: React.FC<AboutPrivacyPageProps> = ({ onNavigate }) => {
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackType, setFeedbackType] = useState('General Feedback');
+  const [, setMetricsVersion] = useState(0);
+
+  useEffect(() => {
+    const onUpdate = () => setMetricsVersion((v) => v + 1);
+    window.addEventListener('cybersafe:metrics-updated', onUpdate);
+    return () => window.removeEventListener('cybersafe:metrics-updated', onUpdate);
+  }, []);
+
+  const leads = getLeads();
+  const impactResponses = getImpactResponses();
+  const pageViewCounts = getPageViewCounts();
+
+  const totalPageViews = Object.values(pageViewCounts).reduce((sum, count) => sum + count, 0);
+  const confidentCount = impactResponses.filter(
+    (r) => r.confidenceLevel === 'Much more confident' || r.confidenceLevel === 'Somewhat more confident'
+  ).length;
+  const averageRating =
+    impactResponses.length > 0
+      ? (
+          impactResponses.reduce((sum, r) => sum + r.helpfulRating, 0) / impactResponses.length
+        ).toFixed(1)
+      : '—';
 
   const handleSubmitFeedback = (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedbackText.trim()) return;
+    trackEvent('community_feedback_submitted', { topic: feedbackType });
     setFeedbackSent(true);
     setFeedbackText('');
+  };
+
+  const handleExportReportCsv = () => {
+    const rows: string[] = [];
+    rows.push(
+      ['Record Type', 'Timestamp', 'Page', 'Name / Metric', 'Email / Rating', 'Age Group / Confidence', 'Interest / Planned Action'].map(escapeCsvField).join(',')
+    );
+
+    leads.forEach((lead) => {
+      rows.push(
+        [
+          'Lead',
+          lead.createdAt,
+          PAGE_ROUTES[lead.pageSource]?.label ?? lead.pageSource,
+          lead.name,
+          lead.email,
+          lead.ageGroup,
+          lead.interest,
+        ]
+          .map(escapeCsvField)
+          .join(',')
+      );
+    });
+
+    impactResponses.forEach((resp) => {
+      rows.push(
+        [
+          'Impact Check',
+          resp.createdAt,
+          PAGE_ROUTES[resp.pageId]?.label ?? resp.pageId,
+          'Confidence Survey',
+          `${resp.helpfulRating}/5`,
+          resp.confidenceLevel,
+          resp.plannedAction,
+        ]
+          .map(escapeCsvField)
+          .join(',')
+      );
+    });
+
+    Object.entries(pageViewCounts).forEach(([pageKey, count]) => {
+      const label = PAGE_ROUTES[pageKey as PageId]?.label ?? pageKey;
+      rows.push(
+        ['Page Views', new Date().toISOString(), label, `${count} views`, '', '', '']
+          .map(escapeCsvField)
+          .join(',')
+      );
+    });
+
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Cybersafe-Community-Impact-And-Leads.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+    trackEvent('impact_csv_exported', {
+      leads_count: leads.length,
+      impact_count: impactResponses.length,
+    });
   };
 
   return (
@@ -150,6 +249,88 @@ export const AboutPrivacyPage: React.FC<AboutPrivacyPageProps> = ({ onNavigate }
           </div>
         </div>
       </section>
+
+      {/* Community Impact & Campaign Measurement Summary */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-sky-50/70 rounded-3xl border border-sky-200 p-6 sm:p-10 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+                <BarChart3 className="w-4 h-4" />
+                <span>Campaign Impact &amp; Lead Measurement</span>
+              </div>
+              <h2 className="text-2xl font-extrabold text-slate-900">
+                How We Measure Community Impact Ethically
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+                Alongside privacy-safe Google Tag Manager (<code className="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200">GTM-TRX2S6FZ</code>) and UXtweak usability tracking for page journeys, starter-pack requests, and quiz completions, this prototype summarises engagement recorded in your current browser session below.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportReportCsv}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition-colors self-start md:self-auto whitespace-nowrap"
+            >
+              <Download className="w-4 h-4" />
+              <span>Export Leads &amp; Impact (.csv)</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-1">
+              <span className="text-xs font-bold text-slate-500">Page Visits Recorded</span>
+              <div className="text-2xl font-extrabold text-slate-900 tabular-nums">{totalPageViews}</div>
+              <p className="text-xs text-slate-600">Across all 6 campaign sections</p>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-1">
+              <span className="text-xs font-bold text-slate-500">Starter Pack &amp; Workshop Leads</span>
+              <div className="text-2xl font-extrabold text-teal-700 tabular-nums">{leads.length}</div>
+              <p className="text-xs text-slate-600">Community kit &amp; talk opt-ins</p>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-1">
+              <span className="text-xs font-bold text-slate-500">Confidence Gain Responses</span>
+              <div className="text-2xl font-extrabold text-emerald-700 tabular-nums">
+                {confidentCount} / {impactResponses.length}
+              </div>
+              <p className="text-xs text-slate-600">Visitors feeling more confident</p>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-1">
+              <span className="text-xs font-bold text-slate-500">Average Helpfulness Score</span>
+              <div className="text-2xl font-extrabold text-sky-700 tabular-nums">
+                {averageRating} / 5
+              </div>
+              <p className="text-xs text-slate-600">From anonymous page checks</p>
+            </div>
+          </div>
+
+          {leads.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h3 className="text-sm font-bold text-slate-900">
+                Recent Community Resource Requests (Local Prototype Preview)
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {leads.slice(0, 4).map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2 font-bold text-slate-900">
+                      <span>{lead.name}</span>
+                      <span className="text-teal-700">{lead.ageGroup}</span>
+                    </div>
+                    <p className="text-slate-700">
+                      Requested: <strong>{lead.interest}</strong>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Starter Pack / Workshop Lead Capture */}
+      <LeadCaptureSection pageSource="about-privacy" />
 
       {/* Content Review Date */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

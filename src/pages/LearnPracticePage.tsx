@@ -18,7 +18,11 @@ import {
 import { QUIZ_QUESTIONS } from '../data/quizQuestions';
 import { DISCUSSION_CARDS } from '../data/discussionCards';
 import { GLOSSARY_TERMS } from '../data/glossaryData';
+import { EDUCATIONAL_ARTICLES } from '../data/articles';
 import { getPersonaById } from '../data/personas';
+import { ArticleCard } from '../components/ArticleCard';
+import { ImpactSurveyWidget } from '../components/ImpactSurveyWidget';
+import { trackEvent } from '../services/analytics';
 import { PageId, PersonaId } from '../types';
 
 interface LearnPracticePageProps {
@@ -36,6 +40,7 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
   const [activeVideoModal, setActiveVideoModal] = useState<string | null>(null);
 
   const activePersona = getPersonaById(selectedPersona);
+  const pageArticles = EDUCATIONAL_ARTICLES.filter((a) => a.pageId === 'learn-practice');
 
   const currentQ = QUIZ_QUESTIONS[currentQuestionIdx];
   const hasAnsweredCurrent = selectedOptionIdx !== null;
@@ -55,6 +60,11 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
       setSelectedOptionIdx(null);
     } else {
       setQuizFinished(true);
+      trackEvent('quiz_completed', {
+        score,
+        total: QUIZ_QUESTIONS.length,
+        age_group: selectedPersona,
+      });
     }
   };
 
@@ -124,6 +134,27 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
           )}
         </div>
       </section>
+
+      {/* Balanced Reading Guide Section */}
+      {pageArticles.length > 0 && (
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+              <BookOpen className="w-4 h-4" />
+              <span>Family Learning Article</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              How Households Talk Calmly About Online Mistakes
+            </h2>
+          </div>
+
+          <div className="space-y-6">
+            {pageArticles.map((article) => (
+              <ArticleCard key={article.id} article={article} defaultExpanded={true} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 5-Question Interactive Fictional-Scenario Quiz */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -399,7 +430,10 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
               {/* Soft Light Video Preview Placeholder */}
               <div
                 className="relative aspect-video bg-gradient-to-br from-sky-100 via-teal-50 to-cyan-100 border-b border-slate-200 flex items-center justify-center group cursor-pointer"
-                onClick={() => setActiveVideoModal(vid.title)}
+                onClick={() => {
+                  setActiveVideoModal(vid.title);
+                  trackEvent('video_walkthrough_opened', { title: vid.title, video_id: vid.id });
+                }}
               >
                 <div className="w-14 h-14 rounded-full bg-teal-700 group-hover:bg-teal-800 group-hover:scale-105 text-white flex items-center justify-center shadow-md transition-all">
                   <Play className="w-6 h-6 fill-current ml-0.5" />
@@ -423,7 +457,10 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
                   </p>
                 </div>
                 <button
-                  onClick={() => setActiveVideoModal(vid.title)}
+                  onClick={() => {
+                    setActiveVideoModal(vid.title);
+                    trackEvent('video_walkthrough_opened', { title: vid.title, video_id: vid.id });
+                  }}
                   className="w-full py-2.5 px-3 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-900 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <span>Open Scenario Walkthrough</span>
@@ -522,6 +559,9 @@ export const LearnPracticePage: React.FC<LearnPracticePageProps> = ({ onNavigate
           ))}
         </div>
       </section>
+
+      {/* Post-Practice Impact Feedback */}
+      <ImpactSurveyWidget pageId="learn-practice" pageLabel="Learn & Practice" />
 
     </div>
   );

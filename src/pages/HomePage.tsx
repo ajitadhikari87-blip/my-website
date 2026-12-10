@@ -6,15 +6,18 @@ import {
   AlertOctagon, 
   Sparkles, 
   ArrowRight, 
-  CheckCircle2, 
   AlertTriangle, 
   Gamepad2, 
   Briefcase, 
   HeartHandshake, 
-  ExternalLink
+  ExternalLink,
+  BookOpen
 } from 'lucide-react';
 import { PageId, PersonaId } from '../types';
 import { PERSONAS } from '../data/personas';
+import { EDUCATIONAL_ARTICLES } from '../data/articles';
+import { ArticleCard } from '../components/ArticleCard';
+import { LeadCaptureSection } from '../components/LeadCaptureSection';
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
@@ -29,6 +32,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   selectedPersona,
   setSelectedPersona,
 }) => {
+  const homeArticles = EDUCATIONAL_ARTICLES.filter((a) => a.pageId === 'home');
+
   const currentThemes = [
     {
       title: 'Toll Road SMS Alerts',
@@ -109,7 +114,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             How To Avoid Getting Scammed Online
           </h1>
 
-          {/* Prominent Campaign Slogan */}
           <div className="max-w-3xl mx-auto">
             <p className="text-xl sm:text-2xl font-bold text-teal-800 bg-white/80 border border-teal-200 rounded-2xl py-3 px-6 inline-block shadow-2xs">
               “Know how to avoid scams; develop safe online practices.”
@@ -117,13 +121,11 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-700 leading-relaxed">
-            A clean, friendly, and non-judgemental guide helping Australians of all ages recognise fake messages, safeguard family accounts, and find verified help fast.
+            A calm, friendly community publication with practical reading guides, real-world examples, and simple protective habits for Australians of every age.
           </p>
 
           {/* 3 Core Primary Action CTAs */}
           <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto text-left">
-            
-            {/* CTA 1: Spot a Scam */}
             <button
               onClick={() => onNavigate('spot-a-scam')}
               className="bg-white hover:bg-teal-50/50 border border-slate-200 hover:border-teal-400 p-6 rounded-2xl transition-all shadow-xs hover:shadow-md text-left group"
@@ -136,11 +138,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ArrowRight className="w-4 h-4 text-teal-700 group-hover:translate-x-1 transition-transform" />
               </h2>
               <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Inspect fictional examples of fake road tolls, myGov emails, and gaming traps.
+                Read how social engineering works and inspect fictional road toll, myGov, and gaming scams.
               </p>
             </button>
 
-            {/* CTA 2: Secure Your Accounts */}
             <button
               onClick={() => onNavigate('secure-accounts')}
               className="bg-white hover:bg-sky-50/50 border border-slate-200 hover:border-sky-400 p-6 rounded-2xl transition-all shadow-xs hover:shadow-md text-left group"
@@ -153,11 +154,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ArrowRight className="w-4 h-4 text-sky-700 group-hover:translate-x-1 transition-transform" />
               </h2>
               <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Turn on MFA, use 4-word passphrases, and print our family safety checklist.
+                Understand MFA &amp; passphrases in plain English and print our family safety checklist.
               </p>
             </button>
 
-            {/* CTA 3: Get Help & Report */}
             <button
               onClick={() => onNavigate('get-help')}
               className="bg-rose-50 hover:bg-rose-100/80 border border-rose-200 hover:border-rose-400 p-6 rounded-2xl transition-all shadow-xs hover:shadow-md text-left group"
@@ -166,7 +166,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <AlertOctagon className="w-5 h-5 stroke-[2.2]" />
               </div>
               <h2 className="text-lg font-bold text-rose-950 flex items-center justify-between">
-                Get Help & Report
+                Get Help &amp; Report
                 <ArrowRight className="w-4 h-4 text-rose-700 group-hover:translate-x-1 transition-transform" />
               </h2>
               <p className="text-sm text-rose-900/80 mt-1.5 leading-relaxed">
@@ -175,7 +175,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </button>
           </div>
 
-          {/* Quick AI Guide Banner */}
           <div className="pt-4">
             <button
               onClick={onOpenAiGuide}
@@ -192,7 +191,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Age-Group Tab Guide: Direct Step-by-Step Navigation by Age */}
+      {/* Age-Group Tab Guide */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto space-y-2 mb-8">
           <p className="text-xs font-bold text-teal-700">
@@ -217,19 +216,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className={`p-6 rounded-2xl border-2 transition-all flex flex-col justify-between space-y-5 shadow-2xs ${theme.card}`}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${theme.iconBox}`}>
-                        {getPersonaIcon(persona.id)}
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-extrabold text-slate-900">
-                          {persona.ageGroupLabel} ({persona.ageRange})
-                        </h3>
-                        <p className="text-xs font-medium text-slate-600">
-                          Example: {persona.name}, {persona.age} · {persona.tagline}
-                        </p>
-                      </div>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${theme.iconBox}`}>
+                      {getPersonaIcon(persona.id)}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-extrabold text-slate-900">
+                        {persona.ageGroupLabel} ({persona.ageRange})
+                      </h3>
+                      <p className="text-xs font-medium text-slate-600">
+                        Example: {persona.name}, {persona.age} · {persona.tagline}
+                      </p>
                     </div>
                   </div>
 
@@ -237,7 +234,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {persona.description}
                   </p>
 
-                  {/* Explicit Recommended Tabs List */}
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
                     <div className="text-xs font-bold text-slate-900">
                       Best Tabs for {persona.ageGroupLabel}:
@@ -283,7 +279,33 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Current Scam Warning Themes in Australia (Light Soft Theme) */}
+      {/* Featured Community Reading Articles (Balances Tools with Plain-English Editorial Content) */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="inline-flex items-center gap-1.5 text-teal-800 text-xs font-bold">
+            <BookOpen className="w-4 h-4" />
+            <span>Community Reading Room</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Essential Guides: Understanding Everyday Scams
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600">
+            Take a few quiet minutes to read how scammers operate and the simple human habits that protect Australian households.
+          </p>
+        </div>
+
+        <div className="space-y-6">
+          {homeArticles.map((article, index) => (
+            <ArticleCard
+              key={article.id}
+              article={article}
+              defaultExpanded={index === 0}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Current Scam Warning Themes in Australia */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-sky-50/70 rounded-3xl p-6 sm:p-10 border border-sky-200">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -392,6 +414,9 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
+      {/* Lead Collection Section */}
+      <LeadCaptureSection pageSource="home" />
+
       {/* Light Interactive AI Guide Card */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white border-2 border-teal-200 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xs">
@@ -420,7 +445,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Official Government Support Links */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
         <p className="text-xs font-bold text-slate-600">
-          Trusted Australian Cybersecurity Partners & Resources
+          Trusted Australian Cybersecurity Partners &amp; Resources
         </p>
         <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-8 text-xs font-bold text-slate-700">
           <a
